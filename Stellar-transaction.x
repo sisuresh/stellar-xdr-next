@@ -719,10 +719,8 @@ struct Operation
 };
 
 #ifdef CAP_0091_KEYED_SIGNATURES
-#ifdef CAP_0092_ML_DSA_SIGNATURES
 typedef opaque SignatureScope[16];
 
-#endif
 #endif
 union HashIDPreimage switch (EnvelopeType type)
 {
@@ -766,7 +764,6 @@ case ENVELOPE_TYPE_SOROBAN_AUTHORIZATION_WITH_ADDRESS:
         SorobanAuthorizedInvocation invocation;
     } sorobanAuthorizationWithAddress;
 #ifdef CAP_0091_KEYED_SIGNATURES
-#ifdef CAP_0092_ML_DSA_SIGNATURES
 case ENVELOPE_TYPE_SCOPED_TX_SIGNATURE:
     struct
     {
@@ -774,7 +771,6 @@ case ENVELOPE_TYPE_SCOPED_TX_SIGNATURE:
         Hash txHash;
         SignatureScope scope;
     } scopedTxSignature;
-#endif
 #endif
 };
 
@@ -1003,6 +999,7 @@ enum TransactionSignatureType
 struct Ed25519KeyedSignature
 {
     uint256 ed25519; // full public key of the signer
+    SignatureScope scope;
     opaque signature[64];
 };
 #ifdef CAP_0092_ML_DSA_SIGNATURES
