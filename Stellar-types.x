@@ -34,6 +34,9 @@ enum CryptoKeyType
     KEY_TYPE_PRE_AUTH_TX = 1,
     KEY_TYPE_HASH_X = 2,
     KEY_TYPE_ED25519_SIGNED_PAYLOAD = 3,
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+    KEY_TYPE_ML_DSA_65 = 4,
+#endif
     // MUXED enum values for supported type are derived from the enum values
     // above by ORing them with 0x100
     KEY_TYPE_MUXED_ED25519 = 0x100
@@ -50,6 +53,10 @@ enum SignerKeyType
     SIGNER_KEY_TYPE_PRE_AUTH_TX = KEY_TYPE_PRE_AUTH_TX,
     SIGNER_KEY_TYPE_HASH_X = KEY_TYPE_HASH_X,
     SIGNER_KEY_TYPE_ED25519_SIGNED_PAYLOAD = KEY_TYPE_ED25519_SIGNED_PAYLOAD
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+    ,
+    SIGNER_KEY_TYPE_ML_DSA_65 = KEY_TYPE_ML_DSA_65
+#endif
 };
 
 union PublicKey switch (PublicKeyType type)
@@ -76,6 +83,11 @@ case SIGNER_KEY_TYPE_ED25519_SIGNED_PAYLOAD:
         /* Payload to be raw signed by ed25519. */
         opaque payload<64>;
     } ed25519SignedPayload;
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+case SIGNER_KEY_TYPE_ML_DSA_65:
+    /* SHA-256 hash of the 1,952-byte ML-DSA-65 public key */
+    Hash mlDsa65;
+#endif
 };
 
 // variable size as the size depends on the signature scheme used

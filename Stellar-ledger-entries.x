@@ -101,6 +101,10 @@ enum LedgerEntryType
     CONTRACT_CODE = 7,
     CONFIG_SETTING = 8,
     TTL = 9
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+    ,
+    ML_DSA_KEY = 10
+#endif
 };
 
 struct Signer
@@ -532,6 +536,20 @@ struct TTLEntry {
     Hash keyHash;
     uint32 liveUntilLedgerSeq;
 };
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+
+struct MlDsaKeyEntry
+{
+    Hash keyID;             // SHA-256 of publicKey
+    opaque publicKey[1952]; // FIPS 204 pkEncode, ML-DSA-65
+    union switch (int v)
+    {
+    case 0:
+        void;
+    }
+    ext;
+};
+#endif
 
 struct LedgerEntryExtensionV1
 {
@@ -571,6 +589,10 @@ struct LedgerEntry
         ConfigSettingEntry configSetting;
     case TTL:
         TTLEntry ttl;
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+    case ML_DSA_KEY:
+        MlDsaKeyEntry mlDsaKey;
+#endif
     }
     data;
 
@@ -648,6 +670,13 @@ case TTL:
         // Hash of the LedgerKey that is associated with this TTLEntry
         Hash keyHash;
     } ttl;
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+case ML_DSA_KEY:
+    struct
+    {
+        Hash keyID;
+    } mlDsaKey;
+#endif
 };
 
 // list of all envelope types used in the application
@@ -670,6 +699,10 @@ enum EnvelopeType
     ,
     ENVELOPE_TYPE_TX_V2 = 11,
     ENVELOPE_TYPE_TX_FEE_BUMP_V2 = 12
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+    ,
+    ENVELOPE_TYPE_SCOPED_TX_SIGNATURE = 13
+#endif
 #endif
 };
 
