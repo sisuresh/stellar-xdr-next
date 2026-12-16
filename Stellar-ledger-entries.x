@@ -103,7 +103,7 @@ enum LedgerEntryType
     TTL = 9
 #ifdef CAP_0092_ML_DSA_SIGNATURES
     ,
-    ML_DSA_KEY = 10
+    SIGNER_PUBLIC_KEY = 10
 #endif
 };
 
@@ -538,10 +538,11 @@ struct TTLEntry {
 };
 #ifdef CAP_0092_ML_DSA_SIGNATURES
 
-struct MlDsaKeyEntry
+struct SignerPublicKeyEntry
 {
-    Hash keyID;             // SHA-256 of publicKey
-    opaque publicKey[1952]; // FIPS 204 pkEncode, ML-DSA-65
+    AccountID accountID;
+    Hash keyID; // key ID of publicKey
+    SignerPublicKey publicKey;
     union switch (int v)
     {
     case 0:
@@ -590,8 +591,8 @@ struct LedgerEntry
     case TTL:
         TTLEntry ttl;
 #ifdef CAP_0092_ML_DSA_SIGNATURES
-    case ML_DSA_KEY:
-        MlDsaKeyEntry mlDsaKey;
+    case SIGNER_PUBLIC_KEY:
+        SignerPublicKeyEntry signerPublicKey;
 #endif
     }
     data;
@@ -671,11 +672,12 @@ case TTL:
         Hash keyHash;
     } ttl;
 #ifdef CAP_0092_ML_DSA_SIGNATURES
-case ML_DSA_KEY:
+case SIGNER_PUBLIC_KEY:
     struct
     {
+        AccountID accountID;
         Hash keyID;
-    } mlDsaKey;
+    } signerPublicKey;
 #endif
 };
 

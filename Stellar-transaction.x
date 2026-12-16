@@ -65,10 +65,6 @@ enum OperationType
     INVOKE_HOST_FUNCTION = 24,
     EXTEND_FOOTPRINT_TTL = 25,
     RESTORE_FOOTPRINT = 26
-#ifdef CAP_0092_ML_DSA_SIGNATURES
-    ,
-    REGISTER_ML_DSA_KEY = 27
-#endif
 };
 
 /* CreateAccount
@@ -653,18 +649,6 @@ struct RestoreFootprintOp
 {
     ExtensionPoint ext;
 };
-#ifdef CAP_0092_ML_DSA_SIGNATURES
-
-/* Registers an ML-DSA-65 public key in the ledger.
-
-    Threshold: med
-    Result: RegisterMlDsaKeyResult
-*/
-struct RegisterMlDsaKeyOp
-{
-    opaque publicKey[1952];
-};
-#endif
 
 /* An operation is the lowest unit of work that a transaction does */
 struct Operation
@@ -730,10 +714,6 @@ struct Operation
         ExtendFootprintTTLOp extendFootprintTTLOp;
     case RESTORE_FOOTPRINT:
         RestoreFootprintOp restoreFootprintOp;
-#ifdef CAP_0092_ML_DSA_SIGNATURES
-    case REGISTER_ML_DSA_KEY:
-        RegisterMlDsaKeyOp registerMlDsaKeyOp;
-#endif
     }
     body;
 };
@@ -1029,7 +1009,7 @@ struct Ed25519KeyedSignature
 
 struct MlDsa65Signature
 {
-    Hash keyID; // SHA-256 of the signer's public key
+    Hash keyID; // key ID of the signer's SignerPublicKey
     SignatureScope scope;
     opaque signature[3309];
 };
@@ -2029,20 +2009,6 @@ case RESTORE_FOOTPRINT_RESOURCE_LIMIT_EXCEEDED:
 case RESTORE_FOOTPRINT_INSUFFICIENT_REFUNDABLE_FEE:
     void;
 };
-#ifdef CAP_0092_ML_DSA_SIGNATURES
-
-enum RegisterMlDsaKeyResultCode
-{
-    // codes considered as "success" for the operation
-    REGISTER_ML_DSA_KEY_SUCCESS = 0
-};
-
-union RegisterMlDsaKeyResult switch (RegisterMlDsaKeyResultCode code)
-{
-case REGISTER_ML_DSA_KEY_SUCCESS:
-    void;
-};
-#endif
 
 /* High level Operation Result */
 enum OperationResultCode
@@ -2116,10 +2082,6 @@ case opINNER:
         ExtendFootprintTTLResult extendFootprintTTLResult;
     case RESTORE_FOOTPRINT:
         RestoreFootprintResult restoreFootprintResult;
-#ifdef CAP_0092_ML_DSA_SIGNATURES
-    case REGISTER_ML_DSA_KEY:
-        RegisterMlDsaKeyResult registerMlDsaKeyResult;
-#endif
     }
     tr;
 case opBAD_AUTH:

@@ -35,7 +35,8 @@ enum CryptoKeyType
     KEY_TYPE_HASH_X = 2,
     KEY_TYPE_ED25519_SIGNED_PAYLOAD = 3,
 #ifdef CAP_0092_ML_DSA_SIGNATURES
-    KEY_TYPE_ML_DSA_65 = 4,
+    KEY_TYPE_SIGNER_PUBLIC_KEY = 4,
+    KEY_TYPE_SIGNER_PUBLIC_KEY_HASH = 5,
 #endif
     // MUXED enum values for supported type are derived from the enum values
     // above by ORing them with 0x100
@@ -55,7 +56,8 @@ enum SignerKeyType
     SIGNER_KEY_TYPE_ED25519_SIGNED_PAYLOAD = KEY_TYPE_ED25519_SIGNED_PAYLOAD
 #ifdef CAP_0092_ML_DSA_SIGNATURES
     ,
-    SIGNER_KEY_TYPE_ML_DSA_65 = KEY_TYPE_ML_DSA_65
+    SIGNER_KEY_TYPE_PUBLIC_KEY = KEY_TYPE_SIGNER_PUBLIC_KEY,
+    SIGNER_KEY_TYPE_PUBLIC_KEY_HASH = KEY_TYPE_SIGNER_PUBLIC_KEY_HASH
 #endif
 };
 
@@ -65,6 +67,27 @@ case PUBLIC_KEY_TYPE_ED25519:
     uint256 ed25519;
 };
 
+#ifdef CAP_0092_ML_DSA_SIGNATURES
+enum SignerPublicKeyType
+{
+    SIGNER_PUBLIC_KEY_ML_DSA_65 = 0
+};
+
+union SignerPublicKey switch (SignerPublicKeyType type)
+{
+case SIGNER_PUBLIC_KEY_ML_DSA_65:
+    /* FIPS 204 pkEncode, exactly 1,952 bytes (enforced by core) */
+    opaque mlDsa65<1952>;
+};
+
+struct SignerPublicKeyHash
+{
+    SignerPublicKeyType type;
+    /* SHA-256 of the XDR encoding of the SignerPublicKey */
+    Hash keyID;
+};
+
+#endif
 union SignerKey switch (SignerKeyType type)
 {
 case SIGNER_KEY_TYPE_ED25519:
@@ -84,9 +107,12 @@ case SIGNER_KEY_TYPE_ED25519_SIGNED_PAYLOAD:
         opaque payload<64>;
     } ed25519SignedPayload;
 #ifdef CAP_0092_ML_DSA_SIGNATURES
-case SIGNER_KEY_TYPE_ML_DSA_65:
-    /* SHA-256 hash of the 1,952-byte ML-DSA-65 public key */
-    Hash mlDsa65;
+case SIGNER_KEY_TYPE_PUBLIC_KEY:
+    /* SetOptions input only; never stored on an account */
+    SignerPublicKey publicKey;
+case SIGNER_KEY_TYPE_PUBLIC_KEY_HASH:
+    /* What accounts store */
+    SignerPublicKeyHash publicKeyHash;
 #endif
 };
 
