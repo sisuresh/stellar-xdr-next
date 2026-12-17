@@ -1004,6 +1004,9 @@ struct Ed25519KeyedSignature
 };
 #ifdef CAP_0092_ML_DSA_SIGNATURES
 
+// TODO(CAP-0092): a fixed opaque[3309] makes every TransactionSignature
+// as large as this arm in memory in xdrpp and Rust; consider opaque<3309>
+// with the exact length enforced, as for the key.
 struct MlDsa65Signature
 {
     Hash keyID; // key ID of the signer's SignerPublicKey
